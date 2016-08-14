@@ -56,7 +56,7 @@ android.permission.WRITE_EXTERNAL_STORAGE  |	写入外部存储
   1 修改android:scheme；请在后台“设置”->“链接”中查看Android下的URI Scheme的值；
   2 修改android:pathPrefix；请在后台“设置”->“概览”中查看LinkedME App ID的值；
 
-  LinkedME-Android-Deep-Linkin g-Demo代码如下所示：
+  LinkedME-Android-Deep-Linking-Demo代码如下所示：
 ```xml
 <application
         android:name=".activity.LinkedMEDemoApp">
@@ -136,7 +136,7 @@ public class LinkedMEDemoApp extends Application {
 - 解析深度链接并处理结果数据,根据参数不同进行不同页面跳转的处理
 ```java
 
-public class BaseActivity{
+public class BaseActivity extends AppCompatActivity {
 /**
      * <p>解析深度链获取跳转参数，开发者自己实现参数相对应的页面内容</p>
      * <p>通过LinkProperties对象调用getControlParams方法获取自定义参数的HashMap对象,
@@ -199,7 +199,7 @@ public class BaseActivity{
 ```
 - 初始化session
 ```java
-public class BaseActivity{
+public class BaseActivity extends AppCompatActivity {
  @Override
     protected void onStart() {
         super.onStart();
@@ -221,7 +221,7 @@ public class BaseActivity{
 ```
 - 关闭session
 ```java
-public class BaseActivity{
+public class BaseActivity extends AppCompatActivity {
     @Override
     public void onStop() {
         super.onStop();
@@ -238,7 +238,7 @@ public class BaseActivity{
 ```
 - 用于处理Activity的launchMode为singleTask模式的情况
 ```java
-public class BaseActivity{
+public class BaseActivity extends AppCompatActivity {
 @Override
     protected void onNewIntent(Intent intent) {
         Log.i(TAG, "onNewIntent: " + this.getClass().getSimpleName());
