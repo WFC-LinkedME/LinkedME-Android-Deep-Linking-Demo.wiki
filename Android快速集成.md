@@ -5,7 +5,13 @@
 ### 获取LinkedME Android SDK
 到官方网站下载LinkedME-Android-Deep-Linking-SDK,下载[Demo工程](https://github.com/WFC-LinkedME/LinkedME-Android-Deep-Linking-Demo),获取工程libs目录下的[LinkedME-Android-Deep-Linking-SDK-V1.0.\*.jar](https://github.com/WFC-LinkedME/LinkedME-Android-Deep-Linking-Demo/blob/master/LinkedME-Demo/libs)支持包。
 ### 导入LinkedME Android SDK
-把下载的LinkedME-Android-Deep-Linking-SDK-V1.0.\*.jar文件放到项目libs文件夹下，并添加到项目依赖中。
+把下载的LinkedME-Android-Deep-Linking-SDK-V1.0.\*.jar文件放到项目libs文件夹下，并添加到项目Module层的build.gradle依赖中,如下所示:
+```
+dependencies {
+    //注意修改jar包名,与下载的jar包名称一致
+    compile files('libs/LinkedME-Android-Deep-Linking-SDK-V1.0.3.jar')
+ }
+```
 ### 配置AndroidManifest.xml
 #### 添加LinkedME Key配置
 
@@ -74,6 +80,7 @@ android.permission.WRITE_EXTERNAL_STORAGE  |	写入外部存储
          参考集成文档:https://www.linkedme.cc/docs/page4.html#link1
          -->
          <intent-filter>
+             <!-- 此处scheme值需要替换为后台设置中的scheme值 -->
              <data android:scheme="lkmedemo" />
 
              <action android:name="android.intent.action.VIEW" />
@@ -89,9 +96,10 @@ android.permission.WRITE_EXTERNAL_STORAGE  |	写入外部存储
              <category android:name="android.intent.category.DEFAULT" />
              <category android:name="android.intent.category.BROWSABLE" />
 
+             <!-- 以下pathPrefix值需要替换为后台设置中 App ID 的值-->
              <data
                  android:host="lkme.cc"
-                 android:pathPrefix="/AfC"
+                 android:pathPrefix="替换为/AfC"
                  android:scheme="https" />
              <data
                  android:host="lkme.cc"
@@ -110,7 +118,7 @@ android.permission.WRITE_EXTERNAL_STORAGE  |	写入外部存储
      </application>
 ```
 ### *初始化LinkedME实例
-在集成Application的类中onCreate()函数中，添加初始化LinkedME实例的代码。LinkedME-Android-Deep-Linking-Demo示例代码如下所示：
+在自定义Application类中的onCreate()方法中，添加初始化LinkedME实例的代码。LinkedME-Android-Deep-Linking-Demo示例代码如下所示：
 ```java
 public class LinkedMEDemoApp extends Application {
     @Override
@@ -158,29 +166,18 @@ public class BaseActivity extends AppCompatActivity {
                         Log.i("LinkedME-Demo", "Channel " + linkProperties.getChannel());
                         Log.i("LinkedME-Demo", "control params " + linkProperties.getControlParams());
 
-                        //获取自定义参数封装成的hashmap对象
+                        //获取自定义参数封装成的hashmap对象,参数键值对由集成方定义
                         HashMap<String, String> hashMap = linkProperties.getControlParams();
-                        //获取传入的参数,该key值View由集成方规定,请与web端商议
+                        //根据key获取传入的参数的值,该key关键字View可为任意值,由集成方规定,请与web端商议,一致即可
                         String view = hashMap.get("View");
-                        String title = "";
-                        String shareContent = "";
-                        String url_path = "";
+
                         if (view != null) {
-                            if (view.equals(getString(R.string.str_h5_apps))) {
-                                title = getString(R.string.str_apps_name);
-                                shareContent = getString(R.string.str_share_content_apps);
-                                url_path = getString(R.string.str_path_apps);
-                            } else if (view.equals(getString(R.string.str_h5_features))) {
-                                title = getString(R.string.str_features_name);
-                                shareContent = getString(R.string.str_share_content_features);
-                                url_path = getString(R.string.str_path_features);
-                            } else if (view.equals(getString(R.string.str_h5_intro))) {
-                                title = getString(R.string.str_intro_name);
-                                shareContent = getString(R.string.str_share_content_intro);
-                                url_path = getString(R.string.str_path_intro);
+                        //根据不同的参数进行页面跳转,detail代表具体跳转到哪个页面,此处语义指详情页
+                            if (view.equals("detail")) {
+                            //DetailActivity类不存在,此处语义指要跳转的详情页,参数也是由上面的HashMap对象指定
+                                Intent intent = new intent(BaseActivity.this, DetailActivity.class);
+                                startActivity(intent);
                             }
-                            //根据不同的参数进行页面跳转
-                            openActivity(title, view, shareContent, url_path, ShareActivity.class);
                         }
                     }
 
@@ -198,6 +195,7 @@ public class BaseActivity extends AppCompatActivity {
     }
 ```
 - 初始化session
+在公共Activity的onStart()方法中初始化session。
 ```java
 public class BaseActivity extends AppCompatActivity {
  @Override
@@ -220,6 +218,7 @@ public class BaseActivity extends AppCompatActivity {
     }
 ```
 - 关闭session
+在公共Activity的onStop()方法中关闭session。
 ```java
 public class BaseActivity extends AppCompatActivity {
     @Override
