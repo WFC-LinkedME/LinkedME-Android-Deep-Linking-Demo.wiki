@@ -13,7 +13,7 @@ dependencies {
  }
 ```
 ### 配置AndroidManifest.xml
-#### 添加LinkedME Key配置
+#### - 添加LinkedME Key配置
 
 ```xml
 <application
@@ -24,7 +24,7 @@ dependencies {
             android:value="替换为后台设置页面中的LinkedME Key" />
 </application>
 ```
-#### 添加访问权限
+#### - 添加访问权限
 集成LinkedME SDK需要开启的访问权限，权限说明如下表格所示：
 ```
 
@@ -54,7 +54,7 @@ android.permission.WRITE_EXTERNAL_STORAGE  |	写入外部存储
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
   </manifest>
 ```
-#### 配置<intent-filter/>
+#### - 配置 \<intent-filter/>
 在工程主页的Activity中添加，并为该Activity添加android:launchMode="singleTask"属性。
   1. URI Scheme方式；
   2. App Links方式；
@@ -194,7 +194,7 @@ public class BaseActivity extends AppCompatActivity {
     };
     }
 ```
-- 初始化session
+- 初始化session  
 在公共Activity的onStart()方法中初始化session。
 ```java
 public class BaseActivity extends AppCompatActivity {
@@ -217,7 +217,7 @@ public class BaseActivity extends AppCompatActivity {
     }
     }
 ```
-- 关闭session
+- 关闭session  
 在公共Activity的onStop()方法中关闭session。
 ```java
 public class BaseActivity extends AppCompatActivity {
