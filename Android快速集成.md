@@ -1,6 +1,6 @@
 ## Android
 ### 获取LinkedME_Key
-`新用户`：在官网网站注册账号，注册后创建应用，在后台导航栏“`设置`”中查看LinkedME Key。
+`新用户`：在官网网站注册账号，注册后创建应用，在后台导航栏“`设置`”中查看LinkedME Key。  
 `老用户`：已经在官网网站注册账号，直接创建应用（可以创建多个应用），直接到导航栏“`设置`”中查看LinkedME Key。
 ### 获取LinkedME Android SDK
 到官方网站下载LinkedME-Android-Deep-Linking-SDK,下载[Demo工程](https://github.com/WFC-LinkedME/LinkedME-Android-Deep-Linking-Demo),获取工程libs目录下的[LinkedME-Android-Deep-Linking-SDK-V1.0.\*.jar](https://github.com/WFC-LinkedME/LinkedME-Android-Deep-Linking-Demo/blob/master/LinkedME-Demo/libs)支持包。
