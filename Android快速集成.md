@@ -1,87 +1,107 @@
 ## Android
 ### 获取LinkedME_Key
 `新用户`：在官网网站注册账号，注册后创建应用，在后台导航栏“`设置`”中查看LinkedME Key。  
-`老用户`：已经在官网网站注册账号，直接创建应用（可以创建多个应用），直接到导航栏“`设置`”中查看LinkedME Key。
-### 获取LinkedME Android SDK
-到官方网站下载LinkedME-Android-Deep-Linking-SDK,下载[Demo工程](https://github.com/WFC-LinkedME/LinkedME-Android-Deep-Linking-Demo),获取工程libs目录下的[LinkedME-Android-Deep-Linking-SDK-V1.0.\*.jar](https://github.com/WFC-LinkedME/LinkedME-Android-Deep-Linking-Demo/blob/master/LinkedME-Demo/libs)支持包。
-### 导入LinkedME Android SDK
-把下载的LinkedME-Android-Deep-Linking-SDK-V1.0.\*.jar文件放到项目libs文件夹下，并添加到项目Module层的build.gradle依赖中,如下所示:
-```
+`老用户`：已经在官网网站注册账号，直接创建应用（可以创建多个应用），直接到导航栏“`设置`”中查看LinkedME Key。  
+### 获取LinkedME Android SDK支持包
+前往并下载[Demo工程](https://github.com/WFC-LinkedME/LinkedME-Android-Deep-Linking-Demo)libs目录下的[LinkedME-Android-Deep-Linking-SDK-V1.0.\*.jar](https://github.com/WFC-LinkedME/LinkedME-Android-Deep-Linking-Demo/blob/master/LinkedME-Demo/libs)支持包。
+### 导入LinkedME Android SDK支持包
+支持两种方式添加支持库引用：  
+1.下载jar包并导入  
+将下载的`LinkedME-Android-Deep-Linking-SDK-V1.0.\*.jar`文件添加至项目`libs`文件夹下，并添加到项目Module层的`build.gradle`依赖中,如下所示:
+```  
 dependencies {
     //注意修改jar包名,与下载的jar包名称一致
-    compile files('libs/LinkedME-Android-Deep-Linking-SDK-V1.0.3.jar')
+    compile files('libs/LinkedME-Android-Deep-Linking-SDK-V1.0.5.jar')
  }
+```
+2.添加maven仓库引用导入  
+- 在工程根节点的`build.gradle`中添加`maven`仓库地址，如下所示
+```groovy
+buildscript {
+    repositories {
+        jcenter()
+        maven {
+            url 'https://dl.bintray.com/linkedme2016/lkme-deeplinks'
+
+        }
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:2.2.2'
+        // NOTE: Do not place your application dependencies here; they belong
+        // in the individual module build.gradle files
+    }
+}
+
+allprojects {
+
+    repositories {
+        jcenter()
+        maven {
+            url 'https://dl.bintray.com/linkedme2016/lkme-deeplinks'
+        }
+    }
+}
+
+```
+- 在项目Module层的`build.gradle`中添加依赖，如下所示：
+```groovy
+dependencies {
+compile fileTree(include: ['*.jar'], dir: 'libs')
+compile "cc.linkedme.deeplinks:link-page:1.0.5"
+}
 ```
 ### 配置AndroidManifest.xml
 #### - 添加LinkedME Key配置
+将下面配置中的`<meta-data>`标签复制到`<application>`节点之下
+> android:value值替换为新创建应用的真实LinkedME Key值
 
 ```xml
 <application
         android:name=".activity.LinkedMEDemoApp">
+        // ...
        <!-- LinkedME官网注册应用后,从"设置"页面获取该Key -->
         <meta-data
             android:name="linkedme.sdk.key"
             android:value="替换为后台设置页面中的LinkedME Key" />
+        // ...
 </application>
 ```
 #### - 添加访问权限
-集成LinkedME SDK需要开启的访问权限，权限说明如下表格所示：
-```
+集成LinkedME SDK需要开启相关权限，将如下权限添加至配置文件中
 
-----------------------------------------------------------------------
-           权限	                           |    用途
-----------------------------------------------------------------------
-android.permission.INTERNET                |    访问网络
-----------------------------------------------------------------------
-android.permission.READ_PHONE_STATE        |	获取电话信息，为了获取手机的IMEI号
-----------------------------------------------------------------------
-android.permission.ACCESS_NETWORK_STATE    |	获取网络状态，是否联网
-----------------------------------------------------------------------
-android.permission.ACCESS_WIFI_STATE       |	获取WiFi状态
-----------------------------------------------------------------------
-android.permission.WRITE_EXTERNAL_STORAGE  |	写入外部存储
-----------------------------------------------------------------------
-```
-添加代码如下：
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <!--LinkedME SDK 需要开启的权限-->
+  <!-- 联网权限 -->
   <uses-permission android:name="android.permission.INTERNET" />
+  <!-- 获取电话信息，为了获取手机的IMEI号 -->
   <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+  <!-- 获取网络状态，是否联网 -->
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <!-- 获取WiFi状态 -->
   <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+  <!-- 写入外部存储 -->
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+  <!-- 获取设备名称 -->
+  <uses-permission android:name="android.permission.BLUETOOTH" />
   </manifest>
 ```
-#### - 配置 \<intent-filter/>
-在工程主页的Activity中添加，并为该Activity添加android:launchMode="singleTask"属性。
-  1. URI Scheme方式；
-  2. App Links方式；
-> 注意事项：
-  1 修改android:scheme；请在后台“设置”->“链接”中查看Android下的URI Scheme的值；
-  2 修改android:pathPrefix；请在后台“设置”->“概览”中查看LinkedME App ID的值；
+#### - 配置<intent-filter/>
+在工程主页的`Activity`节点下添加如下<intent-filter/>，并为该`Activity`添加`android:launchMode="singleTask"`属性。
+> android:scheme值替换为新创建应用的真实URI Scheme值；可在后台“设置”->“链接”中查看Android下的URI Scheme的值  
+  android:pathPrefix值替换为新创建应用的真实LinkedME App ID值；可在后台“设置”->“概览”中查看LinkedME App ID的值
 
-  LinkedME-Android-Deep-Linking-Demo代码如下所示：
 ```xml
-<application
-        android:name=".activity.LinkedMEDemoApp">
     <activity
          android:name=".activity.MainActivity"
-         android:configChanges="orientation|keyboard"
-         android:label="@string/app_name"
-         android:launchMode="singleTask"
-         android:screenOrientation="portrait">
+         android:launchMode="singleTask">
 
          <!-- URI Scheme方式 在dashboard配置中,请保持与ios的URI Scheme相同 -->
-         <!--
-         如果程序已存在与此完全相同的data配置,即只包含scheme并且值完全相同,
-         则需要考虑发起的intent会出现相同应用图标的选择对话框的情况
-         参考集成文档:https://www.linkedme.cc/docs/page4.html#link1
-         -->
          <intent-filter>
              <!-- 此处scheme值需要替换为后台设置中的scheme值 -->
-             <data android:scheme="lkmedemo" />
+             <!-- 可在后台“设置”->“链接”中查看Android下的URI Scheme的值 -->
+             <data android:scheme="请填写Dashboard中设置的URI Scheme值" />
 
              <action android:name="android.intent.action.VIEW" />
 
@@ -90,35 +110,42 @@ android.permission.WRITE_EXTERNAL_STORAGE  |	写入外部存储
          </intent-filter>
 
          <!-- APP Links方式,Android 23版本及以后支持 -->
+         <!-- 可在后台“设置”->“概览”中查看LinkedME App ID的值 -->
          <intent-filter android:autoVerify="true">
              <action android:name="android.intent.action.VIEW" />
 
              <category android:name="android.intent.category.DEFAULT" />
              <category android:name="android.intent.category.BROWSABLE" />
 
-             <!-- 以下pathPrefix值需要替换为后台设置中 App ID 的值-->
+             <!-- 以下pathPrefix值需要替换为后台设置中 App ID 的值,注意包含“/”-->
              <data
                  android:host="lkme.cc"
-                 android:pathPrefix="替换为/AfC"
+                 <!-- 将AfC替换为后台设置中 App ID 的值，注意包含“/” -->
+                 android:pathPrefix="/AfC"
                  android:scheme="https" />
              <data
                  android:host="lkme.cc"
+                 <!-- 将AfC替换为后台设置中 App ID 的值，注意包含“/” -->
                  android:pathPrefix="/AfC"
                  android:scheme="http" />
              <data
                  android:host="www.lkme.cc"
+                 <!-- 将AfC替换为后台设置中 App ID 的值，注意包含“/” -->
                  android:pathPrefix="/AfC"
                  android:scheme="https" />
              <data
                  android:host="www.lkme.cc"
+                 <!-- 将AfC替换为后台设置中 App ID 的值，注意包含“/” -->
                  android:pathPrefix="/AfC"
                  android:scheme="http" />
          </intent-filter>
      </activity>
-     </application>
 ```
 ### *初始化LinkedME实例
-在自定义Application类中的onCreate()方法中，添加初始化LinkedME实例的代码。LinkedME-Android-Deep-Linking-Demo示例代码如下所示：
+在自定义`Application`类中的`onCreate()`方法中，添加初始化LinkedME实例的代码。
+> 自定义Application需要在AndroidManifest.xml配置文件中的<application\/>中引用
+
+LinkedME-Android-Deep-Linking-Demo示例代码如下所示：
 ```java
 public class LinkedMEDemoApp extends Application {
     @Override
@@ -139,12 +166,15 @@ public class LinkedMEDemoApp extends Application {
 ```
 ### *解析深度链接
 
-在公共Activity(所有Activity继承公共Activity)中集成解析深度链接代码,LinkedME-Android-Deep-Linking-Demo的BaseActivity示例代码如下所示：
+在公共Activity(所有Activity继承公共Activity)中集成解析深度链接代码
 
-- 解析深度链接并处理结果数据,根据参数不同进行不同页面跳转的处理
+> 解析深度链接并处理结果数据,根据参数不同进行不同页面跳转的处理
+
+LinkedME-Android-Deep-Linking-Demo的BaseActivity示例代码如下所示：
 ```java
 
 public class BaseActivity extends AppCompatActivity {
+    // ...
 /**
      * <p>解析深度链获取跳转参数，开发者自己实现参数相对应的页面内容</p>
      * <p>通过LinkProperties对象调用getControlParams方法获取自定义参数的HashMap对象,
@@ -165,7 +195,8 @@ public class BaseActivity extends AppCompatActivity {
                     if (linkProperties != null) {
                         Log.i("LinkedME-Demo", "Channel " + linkProperties.getChannel());
                         Log.i("LinkedME-Demo", "control params " + linkProperties.getControlParams());
-
+                        Log.i("LinkedME-Demo", "link(深度链接) " + linkProperties.getLMLink());
+                        Log.i("LinkedME-Demo", "是否为新安装 " + linkProperties.isLMNewUser());
                         //获取自定义参数封装成的hashmap对象,参数键值对由集成方定义
                         HashMap<String, String> hashMap = linkProperties.getControlParams();
                         //根据key获取传入的参数的值,该key关键字View可为任意值,由集成方规定,请与web端商议,一致即可
@@ -180,24 +211,21 @@ public class BaseActivity extends AppCompatActivity {
                             }
                         }
                     }
-
-                    if (lmUniversalObject != null) {
-                        Log.i("LinkedME-Demo", "title " + lmUniversalObject.getTitle());
-                        Log.i("LinkedME-Demo", "control " + linkProperties.getControlParams());
-                        Log.i("ContentMetaData", "metadata " + lmUniversalObject.getMetadata());
-                    }
                 }
             } catch (Exception e) {
                 e.printStackTrace();
             }
         }
     };
+
+    // ...
     }
 ```
-- 初始化session  
-在公共Activity的onStart()方法中初始化session。
+- 初始化session
+在公共Activity的`onStart()`方法中初始化session。
 ```java
 public class BaseActivity extends AppCompatActivity {
+    // ...
  @Override
     protected void onStart() {
         super.onStart();
@@ -215,12 +243,15 @@ public class BaseActivity extends AppCompatActivity {
             e.printStackTrace();
         }
     }
+
+    // ...
     }
 ```
-- 关闭session  
-在公共Activity的onStop()方法中关闭session。
+- 关闭session
+在公共Activity的`onStop()`方法中关闭session。
 ```java
 public class BaseActivity extends AppCompatActivity {
+    // ...
     @Override
     public void onStop() {
         super.onStop();
@@ -233,17 +264,23 @@ public class BaseActivity extends AppCompatActivity {
             });
         }
     }
+
+    // ...
     }
 ```
-- 用于处理Activity的launchMode为singleTask模式的情况
+- 用于处理Activity的`android:launchMode="singleTask"`模式的情况
 ```java
 public class BaseActivity extends AppCompatActivity {
+
+    // ...
 @Override
     protected void onNewIntent(Intent intent) {
         Log.i(TAG, "onNewIntent: " + this.getClass().getSimpleName());
         simpleInitListener.reset();
         setIntent(intent);
     }
+
+    // ...
     }
 ```
 ### 创建深度链接
@@ -309,7 +346,7 @@ public class ShareActivity extends BaseActivity {
                                     .withText(shareContent)
                                     .withTitle("LinkedME" + title)
                                     .withMedia(image)
-                                    //拼接深度链接,客户端将生成的深度链接值拼接到链接后
+                                    //拼接深度链接,客户端将生成的深度链接值拼接到链接后,web端需要截取该url链接并放置到"打开APP"按钮下
                                     .withTargetUrl(H5_URL + url_path + "?linkedme=" + url)
                                     .setCallback(umShareListener)
                                     .share();
