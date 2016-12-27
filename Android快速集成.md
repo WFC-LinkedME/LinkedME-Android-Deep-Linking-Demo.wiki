@@ -11,7 +11,7 @@
 ```
 dependencies {
     //注意修改jar包名,与下载的jar包名称一致
-    compile files('libs/LinkedME-Android-Deep-Linking-SDK-V1.0.6.jar')
+    compile files('libs/LinkedME-Android-Deep-Linking-SDK-V1.0.7.jar')
  }
 ```
 2.添加maven仓库引用导入
@@ -26,7 +26,7 @@ buildscript {
         }
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:2.2.2'
+        classpath 'com.android.tools.build:gradle:2.2.3'
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files
     }
@@ -47,7 +47,7 @@ allprojects {
 ```groovy
 dependencies {
 compile fileTree(include: ['*.jar'], dir: 'libs')
-compile "cc.linkedme.deeplinks:link-page:1.0.6"
+compile "cc.linkedme.deeplinks:link-page:1.0.7"
 }
 ```
 ### 配置AndroidManifest.xml
@@ -214,8 +214,7 @@ LinkedME-Android-Deep-Linking-Demo的MiddleActivity在AndroidManifest.xml中的�
    <activity
       android:name=".activity.MiddleActivity"
       android:screenOrientation="portrait"
-      android:noHistory="true"
-      android:theme="@android:style/Theme.NoDisplay">
+      android:noHistory="true">
       <meta-data android:name="linkedme.sdk.auto_link_keys" android:value="linkedme"/>
   </activity>
 ```
