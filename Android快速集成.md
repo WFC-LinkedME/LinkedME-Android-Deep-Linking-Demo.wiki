@@ -11,7 +11,7 @@
 ```
 dependencies {
     //注意修改jar包名,与下载的jar包名称一致
-    compile files('libs/LinkedME-Android-Deep-Linking-SDK-V1.0.7.jar')
+    compile files('libs/LinkedME-Android-Deep-Linking-SDK-V1.0.8.jar')
  }
 ```
 2.添加maven仓库引用导入
@@ -47,7 +47,7 @@ allprojects {
 ```groovy
 dependencies {
 compile fileTree(include: ['*.jar'], dir: 'libs')
-compile "cc.linkedme.deeplinks:link-page:1.0.7"
+compile "cc.linkedme.deeplinks:link-page:1.0.8"
 }
 ```
 ### 配置AndroidManifest.xml
@@ -180,6 +180,54 @@ public class LinkedMEDemoApp extends Application {
     }
     }
 ```
+若应用需要向前兼容到Android 4.0以下版本，请在基类（如：BaseActivity）中添加如下代码以便管理Session：
+```
+public class BaseActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        //兼容14之前的版本需要在基类中添加以下代码
+        LinkedME.getInstance().onLMCreated(this);
+        super.onCreate(savedInstanceState);
+    }
+
+    @Override
+    protected void onStart() {
+        //兼容14之前的版本需要在基类中添加以下代码
+        LinkedME.getInstance().onLMStarted(this);
+        super.onStart();
+    }
+
+    @Override
+    protected void onResume() {
+        //兼容14之前的版本需要在基类中添加以下代码
+        LinkedME.getInstance().onLMResumed(this);
+        super.onResume();
+    }
+
+    @Override
+    protected void onPause() {
+        //兼容14之前的版本需要在基类中添加以下代码
+        LinkedME.getInstance().onLMPaused(this);
+        super.onPause();
+    }
+
+    @Override
+    public void onStop() {
+        //兼容14之前的版本需要在基类中添加以下代码
+        LinkedME.getInstance().onLMStoped(this);
+        super.onStop();
+    }
+
+    @Override
+    protected void onDestroy() {
+        //兼容14之前的版本需要在基类中添加以下代码
+        LinkedME.getInstance().onLMDestoryed(this);
+        super.onDestroy();
+    }
+}
+
+```
 ### *配置URI Scheme唤起的Activity页面(例如：MainActivity)
 若在自定义Application中初始化LinkedME时`未禁用`自动跳转功能，则只需添加以下代码：
 ```java
@@ -300,6 +348,9 @@ public class ShareActivity extends BaseActivity {
         properties.addTag("Demo");
         //阶段
         properties.setStage("Live");
+        //设置该h5_url目的是为了iOS点击右上角lkme.cc时跳转的地址，一般设置为当前分享页面的地址
+        //客户端创建深度链接请设置该字段
+        properties.setH5Url("https://linkedme.cc/h5/feature");
         //自定义参数,用于在深度链接跳转后获取该数据
         properties.addControlParameter("LinkedME", "Demo");
         properties.addControlParameter("View", loadUrl);
